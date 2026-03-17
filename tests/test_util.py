@@ -6,7 +6,7 @@ from typing import cast
 
 from snap7 import DB, Row
 from snap7.util import get_byte, get_time, get_fstring, get_int
-from snap7.util import set_byte, set_time, set_fstring, set_int
+from snap7.util import set_byte, set_time, set_string, set_fstring, set_int
 from snap7.type import WordLen
 
 test_spec = """
@@ -353,6 +353,13 @@ class TestS7util(unittest.TestCase):
         data = bytearray(20)
         set_fstring(data, 0, "hello world", 15)
         self.assertEqual(data, bytearray(b"hello world    \x00\x00\x00\x00\x00"))
+
+    def test_set_string(self) -> None:
+        data = bytearray(20)
+        set_string(data, 0, "hello world", 15)
+        self.assertEqual(data, bytearray(b"\x0f\x0bhello world    \x00\x00\x00"))
+        set_string(data, 0, "", 15)
+        self.assertEqual(data, bytearray(b"\x0f\x00               \x00\x00\x00"))
 
     def test_set_fstring_name(self) -> None:
         test_array = bytearray(_bytearray)
